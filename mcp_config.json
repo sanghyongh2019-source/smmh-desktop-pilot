@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "smmh-desktop-pilot": {
+      "command": "python",
+      "args": [
+        "server.py"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  }
+}

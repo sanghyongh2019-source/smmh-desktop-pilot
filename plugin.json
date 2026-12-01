@@ -1,0 +1,19 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "smmh-desktop-pilot",
+  "displayName": "SMMH Desktop Pilot",
+  "version": "2.4.0",
+  "description": "Fast Windows desktop automation, PowerPoint studio, and Photoshop coprocessor with compact UIA inspection, 1:1 coordinate clicks, and telemetry.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "SMMH",
+    "url": "https://github.com/sanghyongh2019-source/smmh-desktop-pilot"
+  },
+  "suggestedPrompts": [
+    "Create an editable 5-slide presentation with an emerald theme about AI",
+    "Open the created presentation in PowerPoint and start the slideshow",
+    "Inspect the open Photoshop document state and extract its layer list",
+    "Open my saved automation or university bookmark directly",
+    "Get a real-time system telemetry and performance report"
+  ]
+}
