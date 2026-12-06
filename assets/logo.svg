@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CU Computer Use Logo">
+  <defs>
+    <linearGradient id="emeraldBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#033F26" />
+      <stop offset="55%" stop-color="#022B1A" />
+      <stop offset="100%" stop-color="#011B10" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE45E" />
+      <stop offset="45%" stop-color="#FFB800" />
+      <stop offset="100%" stop-color="#B87300" />
+    </linearGradient>
+    <linearGradient id="cursorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFEA75" />
+      <stop offset="55%" stop-color="#FFC300" />
+      <stop offset="100%" stop-color="#D48800" />
+    </linearGradient>
+  </defs>
+  <rect x="52" y="52" width="408" height="408" rx="72" fill="url(#emeraldBg)" stroke="url(#goldGrad)" stroke-width="14" />
+  <line x1="58" y1="132" x2="454" y2="132" stroke="url(#goldGrad)" stroke-width="8" stroke-opacity="0.8" />
+  <circle cx="108" cy="92" r="10" fill="url(#goldGrad)" />
+  <circle cx="138" cy="92" r="10" fill="url(#goldGrad)" fill-opacity="0.85" />
+  <circle cx="168" cy="92" r="10" fill="url(#goldGrad)" fill-opacity="0.65" />
+  <path d="M 223 245 A 66 66 0 1 0 223 339" fill="none" stroke="url(#goldGrad)" stroke-width="32" stroke-linecap="round" />
+  <path d="M 280 226 L 280 308 A 52 52 0 0 0 384 308 L 384 226" fill="none" stroke="url(#goldGrad)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 362 336 L 362 434 L 388 408 L 408 448 L 428 438 L 408 398 L 444 398 Z" fill="url(#cursorGrad)" stroke="#011B10" stroke-width="14" stroke-linejoin="round" paint-order="stroke fill" />
+</svg>
