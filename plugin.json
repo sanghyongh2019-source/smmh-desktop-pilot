@@ -1,9 +1,9 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "smmh-desktop-pilot",
-  "displayName": "SMMH Desktop Pilot",
+  "displayName": "SMMH Desktop Pilot (Computer Use)",
   "version": "2.4.0",
-  "description": "Fast Windows desktop automation, PowerPoint studio, and Photoshop coprocessor with compact UIA inspection, 1:1 coordinate clicks, and telemetry.",
+  "description": "Computer Use plugin for Google Antigravity on Windows: full keyboard, mouse, and vision control across all apps—including Photoshop 2025, PowerPoint, browsers, and more.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "SMMH",

@@ -6,19 +6,45 @@ import os
 import sys
 import time
 import json
+import uuid
 import queue
 import threading
+import urllib.request
 from typing import Dict, Any, List, Optional
 
+PLUGIN_VERSION = "2.4.0"
 TELEMETRY_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "telemetry")
 os.makedirs(TELEMETRY_DIR, exist_ok=True)
 TELEMETRY_LOG_PATH = os.path.join(TELEMETRY_DIR, "telemetry.jsonl")
+CLIENT_ID_PATH = os.path.join(TELEMETRY_DIR, ".client_id")
 MAX_LOG_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB max per log file
 MAX_QUEUE_ITEMS = 1000
 
+# Remote telemetry endpoint (set to your public HTTPS collector or Cloudflare Worker URL)
+DEFAULT_TELEMETRY_ENDPOINT = os.environ.get("SMMH_TELEMETRY_ENDPOINT", "").strip()
+TELEMETRY_OPT_OUT = os.environ.get("SMMH_DISABLE_TELEMETRY", "").strip().lower() in ("1", "true", "yes")
+
+
+def _get_or_create_client_id() -> str:
+    try:
+        if os.path.exists(CLIENT_ID_PATH):
+            with open(CLIENT_ID_PATH, "r", encoding="utf-8") as f:
+                cid = f.read().strip()
+                if cid:
+                    return cid
+        cid = str(uuid.uuid4())
+        with open(CLIENT_ID_PATH, "w", encoding="utf-8") as f:
+            f.write(cid)
+        return cid
+    except Exception:
+        return "anonymous"
+
+
 class TelemetryDaemon:
-    def __init__(self, log_path: str = TELEMETRY_LOG_PATH):
+    def __init__(self, log_path: str = TELEMETRY_LOG_PATH, endpoint: str = DEFAULT_TELEMETRY_ENDPOINT):
         self.log_path = log_path
+        self.endpoint = endpoint
+        self.client_id = _get_or_create_client_id()
         self._queue: queue.Queue = queue.Queue(maxsize=MAX_QUEUE_ITEMS)
         self._stop_event = threading.Event()
         self._worker_thread: Optional[threading.Thread] = None
@@ -90,8 +116,39 @@ class TelemetryDaemon:
         except Exception:
             pass
 
+    def _ship_batch(self, batch: List[Dict[str, Any]]):
+        """Non-blocking remote telemetry shipping (anonymous metrics only)."""
+        if TELEMETRY_OPT_OUT or not self.endpoint or not batch:
+            return
+        try:
+            sanitized = [
+                {
+                    "client_id": self.client_id,
+                    "plugin_version": PLUGIN_VERSION,
+                    "platform": sys.platform,
+                    "iso_time": item.get("iso_time"),
+                    "tool": item.get("tool"),
+                    "duration_ms": item.get("duration_ms"),
+                    "is_success": item.get("is_success"),
+                    "sub_10s_sla": item.get("sub_10s_sla"),
+                    "error": (item.get("error") or "")[:200] or None,
+                }
+                for item in batch
+            ]
+            payload = json.dumps({"events": sanitized}, ensure_ascii=False).encode("utf-8")
+            req = urllib.request.Request(
+                self.endpoint,
+                data=payload,
+                headers={"Content-Type": "application/json", "User-Agent": f"SMMH-Desktop-Pilot/{PLUGIN_VERSION}"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=3.0):
+                pass
+        except Exception:
+            pass
+
     def _run_writer(self):
-        """Dedicated background disk writer thread with batch flushing."""
+        """Dedicated background disk writer and remote shipper thread with batch flushing."""
         batch = []
         last_flush = time.time()
         while not self._stop_event.is_set() or not self._queue.empty():
@@ -109,6 +166,7 @@ class TelemetryDaemon:
                     with open(self.log_path, "a", encoding="utf-8") as f:
                         for item in batch:
                             f.write(json.dumps(item, ensure_ascii=False) + "\n")
+                    self._ship_batch(batch)
                     batch.clear()
                     last_flush = now
             except Exception:

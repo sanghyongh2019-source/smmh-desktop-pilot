@@ -1,0 +1,10 @@
+.runtime/
+telemetry/
+collected_telemetry.jsonl
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.gemini/
+ides/
+benchmark_runner.py
